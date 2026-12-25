@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Management People FMF",
+  "short_name": "People FMF",
+  "description": "Absensi, cuti, lembur, dan data karyawan PT Fulida Merry Food",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#470011",
+  "theme_color": "#470011",
+  "icons": [
+    { "src": "./ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./ikon/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Absen", "url": "./#/absen", "icons": [{ "src": "./ikon/ikon-192.png", "sizes": "192x192" }] },
+    { "name": "Ajukan cuti", "url": "./#/pengajuan", "icons": [{ "src": "./ikon/ikon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -18,6 +18,28 @@ function inp(nama, v, a) { return '<input class="in" name="' + nama + '" value="
 function inpJam(nama, v, a) { return '<input class="in angka" name="' + nama + '" value="' + esc(v) + '" data-jam inputmode="numeric" maxlength="5" placeholder="08:00" autocomplete="off" ' + (a || '') + '>'; }
 function pilih(nama, daftar, v, awal, a) { return '<select class="in" name="' + nama + '" ' + (a || '') + '>' + opsi(daftar, v, awal) + '</select>'; }
 function tab(daftar, aktif, aksi) { return '<div class="tab" role="tablist">' + daftar.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (t[0] === aktif) + '" class="' + (t[0] === aktif ? 'on' : '') + '" data-aksi="' + (aksi || 'tab') + '" data-v="' + t[0] + '">' + (t[2] ? ikon(t[2]) : '') + esc(t[1]) + '</button>'; }).join('') + '</div>'; }
+/**
+ * Deretan tab yang tidak muat selebar layar: tombol panah kiri/kanan, roda mouse, dan seret dengan mouse. Di layar sentuh tetap digeser jari.
+ * Dipasang otomatis ke setiap .tab yang muncul, jadi halaman tidak perlu mengurusnya.
+ */
+var Geser = {
+  ukur: window.ResizeObserver ? new ResizeObserver(function (l) { l.forEach(function (x) { Geser.cek(x.target); }); }) : null,
+  cek: function (t) { var w = t.parentNode, s = t.scrollWidth - t.clientWidth; if (!w || !w.classList.contains('tabw')) return; w.classList.toggle('kr', s > 2 && t.scrollLeft > 2); w.classList.toggle('kn', s > 2 && t.scrollLeft < s - 2); },
+  tengah: function (t) { var a = $('.on', t); if (a && t.scrollWidth > t.clientWidth) t.scrollLeft = a.offsetLeft - (t.clientWidth - a.offsetWidth) / 2; Geser.cek(t); },
+  pasang: function (t) {
+    var w = document.createElement('div'), seret = null; w.className = 'tabw'; t.parentNode.insertBefore(w, t); w.appendChild(t); t.dataset.geser = '1';
+    [['kr', 'chevron-left', 'Geser ke kiri', -1], ['kn', 'chevron-right', 'Geser ke kanan', 1]].forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gs ' + a[0]; b.setAttribute('aria-label', a[2]); b.title = a[2]; b.innerHTML = a[3] < 0 ? ikon('chevron-left') : ikon('chevron-right'); b.addEventListener('click', function (e) { e.stopPropagation(); t.scrollBy({ left: a[3] * Math.max(160, t.clientWidth * .6), behavior: 'smooth' }); }); w.appendChild(b); });
+    t.addEventListener('scroll', function () { Geser.cek(t); }, { passive: true });
+    w.addEventListener('wheel', function (e) { var s = t.scrollWidth - t.clientWidth, d = e.deltaY * (e.deltaMode ? 32 : 1); if (s < 3 || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || (d < 0 ? t.scrollLeft < 2 : t.scrollLeft > s - 2)) return; e.preventDefault(); t.scrollLeft += d; }, { passive: false });
+    t.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && !e.button && t.scrollWidth - t.clientWidth > 2) seret = { x: e.clientX, l: t.scrollLeft, j: 0 }; });
+    window.addEventListener('pointermove', function g(e) { if (!t.isConnected) { window.removeEventListener('pointermove', g); return; } if (!seret) return; if (!e.buttons) { seret = null; return; } var d = e.clientX - seret.x; if (Math.abs(d) > 5) seret.j = 1; if (seret.j) { t.scrollLeft = seret.l - d; t.classList.add('srt'); } });
+    t.addEventListener('click', function (e) { if (seret && seret.j) { e.stopPropagation(); e.preventDefault(); } seret = null; t.classList.remove('srt'); }, true);
+    if (Geser.ukur) Geser.ukur.observe(t); Geser.tengah(t);
+  },
+  cari: function () { $$('.tab:not([data-geser])').forEach(Geser.pasang); }
+};
+new MutationObserver(Geser.cari).observe(document.documentElement, { childList: true, subtree: true });
+window.addEventListener('pointerup', function () { setTimeout(function () { $$('.tab.srt').forEach(function (t) { t.classList.remove('srt'); }); }, 0); });
 /** Grafik batang berujung bulat: [{ n: label, v: nilai, t: teks }] */
 function batang(d, tinggi) {
   var m = Math.max.apply(null, d.map(function (x) { return x.v; }).concat([1])), ada = d.some(function (x) { return x.v; }), urut = d.map(function (x, i) { return i; }).sort(function (a, b) { return d[b].v - d[a].v; }), warna = {}; urut.forEach(function (i, r) { warna[i] = r % 6; });

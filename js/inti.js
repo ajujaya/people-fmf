@@ -1,6 +1,6 @@
 /* inti.js — jaringan, cache data, sesi, antrean absen, dan utilitas. Pola gas-scale-turbo2. */
 'use strict';
-var CFG = window.APP_CONFIG || {}, VERSI = '1.1.0';
+var CFG = window.APP_CONFIG || {}, VERSI = '1.2.0';
 var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function debounce(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms); }; }

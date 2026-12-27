@@ -2,7 +2,7 @@
 'use strict';
 var MENU = [
   { id: 'beranda', n: 'Beranda', i: 'house' }, { id: 'absen', n: 'Absen', i: 'camera', a: 1 }, { id: 'pengajuan', n: 'Pengajuan', i: 'file-text', a: 1 }, { id: 'persetujuan', n: 'Persetujuan', i: 'square-check-big', a: 1 },
-  { id: 'karyawan', n: 'Karyawan', i: 'users', a: 1 }, { id: 'rekap', n: 'Rekap', i: 'chart-column' }, { id: 'pengaturan', n: 'Pengaturan', i: 'settings', a: 1 }, { id: 'akun', n: 'Akun & Akses', i: 'shield-check', a: 1 }
+  { id: 'karyawan', n: 'Karyawan', i: 'users', a: 1 }, { id: 'kalender', n: 'Kalender', i: 'calendar-days', a: 1 }, { id: 'rekap', n: 'Rekap', i: 'chart-column' }, { id: 'pengaturan', n: 'Pengaturan', i: 'settings', a: 1 }, { id: 'akun', n: 'Akun & Akses', i: 'shield-check', a: 1 }
 ];
 /** Halaman: { judul, muat(q) → [[aksi,payload]], gambar(ctx, data) → html, siap(ctx), lepas(), aksi:{}, ubah(el,ctx), kirim(form,ctx), segarkan(ctx,data) } */
 var Hal = {}, HST = {};
@@ -15,7 +15,7 @@ var App = {
   /* ------------------------------------------------ kerangka */
   gambarKerangka: function () {
     var me = Sesi.boot.me; if (me.foto) Mini[me.id] = me.foto;
-    $('#app').innerHTML = '<div class="cangkang"><aside class="samping" aria-label="Menu utama"><div class="sosok"></div><nav class="menu"></nav><div class="keluar"><button data-aksi="_keluar">Keluar ' + ikon('log-out') + '</button></div></aside><div class="kabut" data-aksi="_tutupLaci"></div><div class="utama"><header class="atas"></header><div id="pita" class="pita" hidden></div><div id="gulir"><main id="isi"></main></div></div><nav class="bawah" aria-label="Navigasi bawah"></nav></div>';
+    $('#app').innerHTML = '<div class="cangkang"><aside class="samping" aria-label="Menu utama"><div class="sosok"></div><nav class="menu"></nav><div class="keluar">' + Bahasa.tombol() + '<button data-aksi="_keluar">Keluar ' + ikon('log-out') + '</button></div></aside><div class="kabut" data-aksi="_tutupLaci"></div><div class="utama"><header class="atas"></header><div id="pita" class="pita" hidden></div><div id="gulir"><main id="isi"></main></div></div><nav class="bawah" aria-label="Navigasi bawah"></nav></div>';
     this.gambarMenu(); Status.gambar();
   },
   gambarMenu: function () {
@@ -30,7 +30,7 @@ var App = {
   /** Kepala halaman. o: { judul, sub, aksi (html), kembali (hash) } */
   kepala: function (o) {
     $('.atas').innerHTML = (o.kembali ? '<a class="bulat kembali" href="' + o.kembali + '" aria-label="Kembali">' + ikon('arrow-left', 'i20') + '</a>' : '<button class="bulat bg" data-aksi="_bukaLaci" aria-label="Buka menu">' + ikon('menu', 'i20') + '</button>') + '<div class="jdl"><h1>' + esc(o.judul) + '</h1>' + (o.sub ? '<p>' + esc(o.sub) + '</p>' : '') + '</div>' + (o.aksi ? '<div class="aksi">' + o.aksi + '</div>' : '') + '<button class="bulat lk" data-aksi="_menuCepat" aria-label="Menu cepat" aria-haspopup="true">' + ikon('menu', 'i20') + '</button>';
-    document.title = o.judul + ' · People FMF';
+    document.title = L(o.judul) + ' · People FMF';
   },
 
   /* ------------------------------------------------ router: tampil dari cache seketika, kerangka muat hanya kalau data belum ada */
@@ -53,7 +53,7 @@ var App = {
     var h = Hal[ctx.id], isi = $('#isi'), g = $('#gulir'), hp = matchMedia('(max-width:900px)').matches, y = hp ? window.scrollY : g.scrollTop; ctx.data = d; ctx.el = isi; this.tertunda = false;
     if (!baru && h.segarkan) { h.segarkan(ctx, d); return; }
     var fok = document.activeElement, nm = fok && isi.contains(fok) && fok.name, ps = nm && fok.selectionStart;
-    isi.innerHTML = h.gambar(ctx, d) || ''; isi.className = baru ? 'masuk-hal' : ''; if (h.siap) h.siap(ctx, d);
+    isi.innerHTML = h.gambar(ctx, d) || ''; isi.className = baru ? 'masuk-hal' : ''; $$('.tab .on', isi).forEach(function (t) { var w = t.parentNode; if (w.scrollWidth > w.clientWidth) w.scrollLeft = Math.max(0, t.offsetLeft - w.offsetLeft - 40); }); if (h.siap) h.siap(ctx, d);
     if (baru) { g.scrollTop = 0; window.scrollTo(0, 0); } else { g.scrollTop = y; if (hp) window.scrollTo(0, y); if (nm) { var e = $('[name="' + nm + '"]', isi); if (e) { e.focus({ preventScroll: true }); try { e.setSelectionRange(ps, ps); } catch (x) { } } } }
   },
   /** Gambar ulang halaman aktif dari cache (ganti filter/tab, tanpa jaringan). */
@@ -66,13 +66,13 @@ var App = {
   tutupLaci: function () { document.body.classList.remove('laci-buka'); },
   /* ------------------------------------------------ masuk & ganti password */
   layarMasuk: function (pesan) {
-    Jendela.tutupSemua(); this.seq++; if (this.ctx && Hal[this.ctx.id].lepas) Hal[this.ctx.id].lepas(this.ctx); this.ctx = null; document.title = 'Masuk · People FMF'; this.tutupLaci();
+    Jendela.tutupSemua(); this.seq++; if (this.ctx && Hal[this.ctx.id].lepas) Hal[this.ctx.id].lepas(this.ctx); this.ctx = null; document.title = 'Management People FMF'; this.tutupLaci();
     var ring = ''; [[560, 620], [770, 830], [1000, 1060]].forEach(function (r) { ring += '<i class="cincin" style="width:' + r[0] + 'px;height:' + r[1] + 'px"></i>'; });
     var belum = !/^https:\/\/script\.google\.com\/.+\/exec$/.test(CFG.GAS_URL || '') && !/^(http:\/\/(127|local)|demo:)/.test(CFG.GAS_URL || '');
-    $('#app').innerHTML = '<div class="gerbang">' + ring + '<form class="kmasuk" id="fMasuk" novalidate><header><img src="./ikon/ikon-192.png" alt="Logo Halocoko" width="72" height="72"><h1>Management People FMF</h1><span class="kecil redup-t">PT Fulida Merry Food · Portal HR & Absensi</span></header>' +
+    $('#app').innerHTML = '<div class="gerbang">' + ring + '<form class="kmasuk" id="fMasuk" novalidate><header><img src="./ikon/ikon-192.png" alt="Logo Halocoko" width="72" height="72"><h1>Management People FMF</h1><span class="kecil redup-t">PT Fulida Merry Food · Portal HR & Absensi</span></header>' + Bahasa.tombol('tr') +
       (belum ? catatan('Alamat server belum diisi. Buka <b>js/config.js</b> lalu tempel URL Apps Script yang berakhiran /exec.', 'er') : '') + '<div id="pesanMasuk">' + (pesan ? catatan(esc(pesan)) : '') + '</div>' +
       isian('ID Karyawan', inp('id', Simpan.baca('id') || '', 'autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Contoh: E.00014"'), '', 'id') + '<label class="isian" data-f="password"><span>Password</span><div class="sandi"><input class="in" type="password" name="password" autocomplete="current-password" placeholder="Masukkan password Anda"><button type="button" data-aksi="_lihatSandi" aria-label="Tampilkan password">' + ikon('eye') + '</button></div></label>' +
-      '<button class="tb u penuh" style="min-height:46px">Masuk</button><p class="kecil redup-t tengah">Lupa password? Hubungi HR atau Superadmin untuk reset akun.</p><button type="button" class="tb h penuh" data-aksi="_pasang" id="tbPasang"' + (this.bisaPasang() ? '' : ' hidden') + '>' + ikon('smartphone') + 'Pasang aplikasi di perangkat ini</button></form></div>';
+      '<button class="tb u penuh" style="min-height:46px" data-asli>' + ({ en: 'Log in', zh: '登录' }[Bahasa.kode] || 'Masuk') + '</button><p class="kecil redup-t tengah">Lupa password? Hubungi HR atau Superadmin untuk reset akun.</p><button type="button" class="tb h penuh" data-aksi="_pasang" id="tbPasang"' + (this.bisaPasang() ? '' : ' hidden') + '>' + ikon('smartphone') + 'Pasang aplikasi di perangkat ini</button></form></div>';
     if (CFG.GAS_URL && !belum && CFG.GAS_URL.indexOf('demo:') !== 0) { try { fetch(CFG.GAS_URL + '?w=1', { mode: 'no-cors' }).catch(function () { }); } catch (e) { } }       // bangunkan server selagi pengguna mengetik
   },
   masuk: function (f) {
@@ -116,6 +116,7 @@ var AKSI = {
   _keluar: function () { tanya('Keluar dari aplikasi?', Kotak.punya() ? 'Ada absen yang belum terkirim. Sebaiknya tunggu sampai terkirim dulu.' : 'Anda perlu memasukkan password lagi untuk masuk.', 'Keluar').then(function (y) { if (y) { Sesi.hapus(); Object.keys(HST).forEach(function (k) { delete HST[k]; }); Object.keys(Mini).forEach(function (k) { delete Mini[k]; }); _berkas = {}; App.layarMasuk(); } }); },
   _menuCepat: function (b, e) { var p = $('.pop'); if (p) { p.remove(); return; } p = document.createElement('div'); p.className = 'pop'; p.innerHTML = '<a href="#/profil">' + ikon('user') + 'Profil saya</a><button data-aksi="_segarkan">' + ikon('refresh-cw') + 'Segarkan data</button><button data-aksi="_ganti">' + ikon('key-round') + 'Ganti password</button>' + (App.terpasang() ? '' : '<button data-aksi="_pasang">' + ikon('smartphone') + 'Pasang aplikasi</button>') + '<button data-aksi="_keluar">' + ikon('log-out') + 'Keluar</button>'; $('.utama').appendChild(p); e.stopPropagation(); setTimeout(function () { document.addEventListener('click', function t() { p.remove(); document.removeEventListener('click', t); }); }, 0); },
   _segarkan: function (b) { var c = App.ctx; if (!c) return; Sesi.segarkanBoot(); kerja(b, Data.segarkan(c.req || [])).then(function () { if (!c.basi()) App.ulang(); roti('Data terbaru sudah dimuat.', 'ok'); }, function () { }); },
+  _bahasa: function (b) { b.classList.add('sibuk'); Bahasa.ganti(b.dataset.v); },
   _ulang: function () { App.buka(); }, _ganti: function () { App.gantiPassword(false); }, _pasang: function () { App.pasangApp(); },
   _lihatSandi: function (b) { var i = b.previousElementSibling, t = i.type === 'password'; i.type = t ? 'text' : 'password'; b.innerHTML = ikon(t ? 'eye-off' : 'eye'); },
   _peta: function (b) { window.open(petaUrl(b.dataset.lat, b.dataset.lng), '_blank', 'noopener'); }

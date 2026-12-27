@@ -1,0 +1,27 @@
+/* hal-kalender.js — kalender cuti, sakit, izin, tanggal merah, dan hari raya */
+'use strict';
+halaman('kalender', {
+  judul: function (ctx) { return { judul: 'Kalender', sub: 'Cuti, tanggal merah, dan hari raya' }; },
+  bln: function (ctx) { return ctx.st.bulan || Jam.hariIni().slice(0, 7); },
+  muat: function (q, ctx) { return [['kalender.data', { bulan: this.bln(ctx) }]]; },
+  siapan: function () { return [['kalender.data', { bulan: geserBulan(Jam.hariIni().slice(0, 7), 1) }]]; },
+  kelas: function (j, tunggu) { return (tunggu ? 'tg ' : '') + (j === 'Sakit' ? 'ks' : /^Izin/.test(j) ? 'ki' : 'kc'); },
+  gambar: function (ctx, r) {
+    var d = r[0], s = this, H = Jam.hariIni(), awal = d.bulan + '-01', n = new Date(Date.UTC(+d.bulan.slice(0, 4), +d.bulan.slice(5), 0)).getUTCDate(), geser = (utc(awal).getUTCDay() + 6) % 7, lb = {}, hr = {}, sel = '';
+    d.libur.forEach(function (l) { lb[l.tanggal] = l; }); for (var i = 1; i <= n; i++) { var t = d.bulan + '-' + ('0' + i).slice(-2); hr[t] = d.cuti.filter(function (c) { return c.mulai <= t && c.selesai >= t; }); }
+    var pilihT = ctx.st.tgl && ctx.st.tgl.slice(0, 7) === d.bulan ? ctx.st.tgl : H.slice(0, 7) === d.bulan ? H : awal;
+    for (var k = 0; k < geser; k++) sel += '<span class="kos"></span>';
+    Object.keys(hr).forEach(function (t) { var l = lb[t], mg = utc(t).getUTCDay() === 0, L0 = hr[t]; sel += '<button data-aksi="tgl" data-v="' + t + '" class="' + (mg || l ? 'mr ' : '') + (t === H ? 'kini ' : '') + (t === pilihT ? 'on' : '') + '" aria-label="' + esc(F.tglP(t) + (l ? ', ' + L(l.ket) : '') + ', ' + L0.length) + '"><b>' + +t.slice(8) + '</b>' + (l ? '<i class="lbr' + (l.info ? ' inf' : '') + '">' + esc(l.ket) + '</i>' : '') + L0.slice(0, 3).map(function (c) { return '<i class="' + s.kelas(c.jenis, c.tunggu) + '" data-asli>' + esc(c.nama) + '</i>'; }).join('') + (L0.length > 3 ? '<i class="lgi">+' + (L0.length - 3) + '</i>' : '') + (L0.length ? '<u class="hp">' + L0.length + '</u>' : '') + '</button>'; });
+    var P = hr[pilihT] || [], lp = lb[pilihT];
+    return '<section class="kartu rapat"><div class="baris"><div style="flex:1;min-width:220px;max-width:320px">' + pilihBulan(d.bulan, 12) + '</div><button class="tb h" data-aksi="kini">Hari ini</button><div class="lgd ujung"><span><i style="background:#C40C3C"></i>Tanggal merah</span><span><i style="background:#6E8FD8"></i>Cuti</span>' + (d.semua || Sesi.boot.me.pegangTim ? '<span><i style="background:#E0B400"></i>Sakit</span><span><i style="background:#F2A33A"></i>Izin</span>' : '') + '<span><i style="border:1.5px dashed #6E8FD8;background:none"></i>Menunggu persetujuan</span></div></div></section>' +
+      '<div class="badan" style="grid-template-columns:' + (matchMedia('(max-width:1180px)').matches ? 'minmax(0,1fr)' : 'minmax(0,2.6fr) minmax(250px,1fr)') + '"><section class="kartu polos kal"><div class="kh">' + [1, 2, 3, 4, 5, 6, 0].map(function (x) { return '<span' + (x ? '' : ' class="merah-t"') + '>' + F.hari3(x) + '</span>'; }).join('') + '</div><div class="kg">' + sel + '</div></section>' +
+      '<div class="tumpuk" style="gap:16px"><section class="kartu"><h2 class="kj">' + F.tglP(pilihT) + '</h2>' + (lp ? '<p style="margin-top:8px">' + pil(lp.ket, lp.info ? 'aw' : 'er') + '</p><p class="kecil redup-t" style="margin-top:4px">' + (lp.info ? 'Tanggal merah, kantor tetap masuk' : 'Kantor libur') + '</p>' : '') + (P.length ? '<div class="tumpuk8" style="margin-top:12px">' + P.map(function (c) { return '<div class="sel baris" style="flex-wrap:nowrap">' + orang(c.id, c.nama, c.posisi) + '<span class="ujung kanan">' + pil(c.jenis, c.jenis === 'Sakit' || /^Izin/.test(c.jenis) ? 'aw' : 'pk') + (c.tunggu ? '<small class="kecil redup-t" style="display:block">Menunggu</small>' : '') + '</span></div>' + (c.alasan ? '<p class="kecil redup-t" style="margin:-4px 0 4px 4px"><span data-tj>' + esc(c.alasan) + '</span>' + (c.mulai !== c.selesai ? ' (' + F.rentang(c.mulai, c.selesai) + ')' : '') + '</p>' : ''); }).join('') + '</div>' : '<p class="redup-t" style="margin-top:8px">Tidak ada yang cuti.</p>') + '</section>' +
+      '<section class="kartu"><h2 class="kj">Tanggal merah bulan ini</h2>' + (d.libur.length ? '<div class="tumpuk8" style="margin-top:12px">' + d.libur.map(function (l) { return '<div class="baris" style="flex-wrap:nowrap"><b class="tebal nw merah-t" style="min-width:86px">' + F.tglS(l.tanggal) + '</b><span>' + esc(l.ket) + (l.info ? '<small class="kecil redup-t" style="display:block">Tetap masuk</small>' : '') + '</span></div>'; }).join('') + '</div>' : '<p class="redup-t" style="margin-top:8px">Tidak ada selain hari Minggu.</p>') + (boleh('tim', true) ? '<button class="tb t" style="padding-left:0;margin-top:6px" data-aksi="atur">Atur hari libur</button>' : '') + '</section></div></div>';
+  },
+  ubah: function (el, ctx) { if (el.name === 'bulan' && el.value) { ctx.st.bulan = el.value; App.ulang(); } },
+  aksi: {
+    tgl: function (b, ctx) { ctx.st.tgl = b.dataset.v; App.ulang(); }, kini: function (b, ctx) { ctx.st.bulan = ''; ctx.st.tgl = Jam.hariIni(); App.ulang(); },
+    blnMundur: function (b, ctx) { ctx.st.bulan = geserBulan(Hal.kalender.bln(ctx), -1); App.ulang(); }, blnMaju: function (b, ctx) { ctx.st.bulan = geserBulan(Hal.kalender.bln(ctx), 1); App.ulang(); },
+    atur: function () { HST.pengaturan = Object.assign(HST.pengaturan || {}, { t: 'libur' }); location.hash = '#/pengaturan'; }
+  }
+});

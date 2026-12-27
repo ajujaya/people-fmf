@@ -4,9 +4,9 @@ function ikon(n, k) { return '<svg class="i ' + (k || '') + '" viewBox="0 0 24 2
 var Mini = {};                                                    // foto kecil karyawan { id: dataURL }
 function inisial(n) { var a = String(n || '?').trim().split(/\s+/); return (a[0][0] + (a.length > 1 ? a[a.length - 1][0] : '')).toUpperCase(); }
 function ava(id, nama, k) { return Mini[id] ? '<img class="ava ' + (k || '') + '" src="' + esc(Mini[id]) + '" alt="">' : '<span class="ava ' + (k || '') + '" aria-hidden="true">' + esc(inisial(nama)) + '</span>'; }
-function orang(id, nama, sub, k) { return '<div class="orang">' + ava(id, nama, k) + '<div><b>' + esc(nama) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div>'; }
+function orang(id, nama, sub, k) { return '<div class="orang">' + ava(id, nama, k) + '<div><b data-asli>' + esc(nama) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div>'; }
 function pil(t, w) { return '<span class="pil ' + (w || '') + '">' + esc(t) + '</span>'; }
-var WARNA_ST = { 'Disetujui': 'ok', 'Aktif': 'ok', 'Hadir': 'ok', 'Menunggu SPV': 'aw', 'Menunggu HR': 'aw', 'Menunggu': 'aw', 'Telat': 'aw', 'Belum absen': 'er', 'Ditolak': 'er', 'Tidak hadir': 'er' };
+var WARNA_ST = { 'Disetujui': 'ok', 'Aktif': 'ok', 'Hadir': 'ok', 'Menunggu SPV': 'aw', 'Menunggu HR': 'aw', 'Menunggu': 'aw', 'Telat': 'aw', 'Belum absen': 'er', 'Ditolak': 'er', 'Alfa': 'er', 'Tidak absen masuk': 'er', 'Tidak absen pulang': 'er', 'Sakit': 'aw', 'Izin': 'aw' };
 function pilSt(s) { return pil(s, WARNA_ST[s] || (/^(Cuti|Sakit|Izin|Melahirkan)/.test(s) ? 'pk' : '')); }
 function pilKontrak(k) { if (!k) return '<span class="redup-t">—</span>'; if (k.sisa === null) return '<span class="redup-t">Tetap</span>'; return k.sisa <= 30 ? pil(F.tgl(k.selesai) + ' (' + F.sisa(k.sisa) + ')', k.sisa <= 14 ? 'er' : 'aw') : esc(F.tgl(k.selesai)); }
 function kosong(ic, judul, teks, aksi) { return '<div class="kosong"><span class="pi">' + ikon(ic, 'i24') + '</span><b>' + esc(judul) + '</b>' + (teks ? '<span>' + esc(teks) + '</span>' : '') + (aksi || '') + '</div>'; }
